@@ -1,0 +1,172 @@
+/* Hallmark · shape: Rail-Ledger · genre: modern-minimal · theme: custom · job: decide · idea: "A ledger that shows the evidence, not just the entry — every decision traces back to the comparison that justified it." · vibe: "ledger as interface, ink on paper, decisions leave a trace"
+ * paper: oklch(96.5% 0.008 110) · accent: oklch(42% 0.14 148) · display: iowan-old-style · body: system-ui · hero: the comparison matrix showing three suppliers, one ranked, one excluded — the evidence is the page · nav: rail, edge-aligned wordmark + numbered items · footer: mast, wordmark over links · imagery: the product working (live comparison matrix, invoice match variance table) · signature: the ranked TCO matrix where the excluded supplier's lower price is visibly not ranked
+ * axes: light/roman-serif/warm-green · posture: calm · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P_x H_x E_x S_x R_x V_x · weakest: _, _ */
+
+:root {
+  /* Space scale — one rhythm */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Type scale — serif display, sans body, mono numbers */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5625rem;
+  --text-3xl: 1.953rem;
+  --text-4xl: 2.441rem;
+  --text-display-s: clamp(2rem, 3vw + 1rem, 3rem);
+  --text-display: clamp(2.5rem, 4vw + 1rem, 4rem);
+  --text-section: clamp(1.75rem, 2vw + 1rem, 2.75rem);
+  --text-title: clamp(1.125rem, 0.5vw + 1rem, 1.375rem);
+  --text-lead: clamp(1rem, 0.25vw + 0.9rem, 1.125rem);
+
+  /* Motion — transform/opacity only, reduced-motion respected */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 100ms;
+  --dur-short: 200ms;
+  --dur-long: 350ms;
+
+  /* Semantic colours — OKLCH, paper is light warm grey, ink is near-black green, accent is mid-chroma green */
+  --color-paper: oklch(96.5% 0.008 110);
+  --color-paper-2: oklch(94% 0.008 110);
+  --color-paper-3: oklch(91% 0.01 110);
+  --color-ink: oklch(18% 0.02 145);
+  --color-ink-2: oklch(32% 0.02 145);
+  --color-muted: oklch(44% 0.015 145);
+  --color-rule: oklch(82% 0.01 110);
+  --color-rule-strong: oklch(72% 0.012 110);
+  --color-band: oklch(89% 0.03 110);          /* matrix group band */
+  --color-band-strong: oklch(93% 0.02 110);   /* matrix total band */
+
+  --color-accent: oklch(42% 0.14 148);        /* green — decisions, primary actions, focus */
+  --color-accent-ink: oklch(98% 0.005 148);   /* on-accent text */
+  --color-accent-soft: oklch(88% 0.06 148);   /* hover, backgrounds */
+  --color-accent-deep: oklch(30% 0.12 148);   /* pressed, borders */
+  --color-focus: var(--color-accent);
+
+  /* State colours — each has a distinct hue, not just accent tints */
+  --color-success: oklch(48% 0.12 150);       /* approved, posted, clean match */
+  --color-success-ink: oklch(98% 0.005 150);
+  --color-success-soft: oklch(88% 0.05 150);
+  --color-success-deep: oklch(38% 0.11 150);  /* text on a soft tint */
+  --color-warning: oklch(58% 0.15 85);        /* pending, partial, needs review */
+  --color-warning-ink: oklch(18% 0.02 85);
+  --color-warning-soft: oklch(93% 0.06 85);
+  --color-warning-deep: oklch(38% 0.1 85);
+  --color-danger: oklch(48% 0.18 27);         /* rejected, blocked, error */
+  --color-danger-ink: oklch(98% 0.005 27);
+  --color-danger-soft: oklch(93% 0.06 27);
+  --color-danger-deep: oklch(42% 0.16 27);
+  --color-info: oklch(48% 0.15 260);          /* neutral info, draft, open */
+  --color-info-ink: oklch(98% 0.005 260);
+  --color-info-soft: oklch(92% 0.05 260);
+  --color-info-deep: oklch(42% 0.14 260);
+
+  /* Rail — the dark navigation surface. A separate ramp from the paper
+     ramp so the rail reads as one deliberately darker material, not a
+     tinted panel. Four steps only: surface, raised, hover, active. */
+  --color-rail: oklch(20% 0.014 150);
+  --color-rail-raised: oklch(24.5% 0.015 150);
+  --color-rail-hover: oklch(28% 0.016 150);
+  --color-rail-active: oklch(32% 0.03 150);
+  --color-rail-rule: oklch(31% 0.014 150);
+  --color-rail-ink: oklch(95.5% 0.004 110);      /* primary nav label */
+  --color-rail-ink-2: oklch(78% 0.008 110);      /* secondary label */
+  --color-rail-muted: oklch(62% 0.01 145);       /* group headings */
+  --color-rail-accent: oklch(70% 0.11 148);      /* active marker, brand "OS" */
+
+  /* Layout */
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+  --rail-width: 264px;
+  --rail-pad: 20px;
+
+  /* Z-stack — named, not magic numbers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Radius — one per nesting level */
+  --radius-card: 4px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: none;
+  --shadow-raised: 0 1px 3px oklch(0% 0 0 / 0.05), 0 4px 12px oklch(0% 0 0 / 0.04);
+
+  /* Typefaces — display is Iowan Old Style / Palatino stack (editorial ledger), body is system UI */
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-outlier: var(--font-mono);   /* only for stamped status codes, never body */
+
+  /* Tracking — display tight, body normal, never tracked caps */
+  --tracking-display: -0.02em;
+  --tracking-body: 0;
+}
+
+/* Dark mode — ink becomes paper, paper becomes ink, accent stays readable */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: oklch(16% 0.015 145);
+    --color-paper-2: oklch(20% 0.015 145);
+    --color-paper-3: oklch(24% 0.018 145);
+    --color-ink: oklch(94% 0.005 110);
+    --color-ink-2: oklch(80% 0.008 110);
+    --color-muted: oklch(60% 0.01 110);
+    --color-rule: oklch(30% 0.015 145);
+    --color-rule-strong: oklch(40% 0.018 145);
+    --color-band: oklch(26% 0.018 145);
+    --color-band-strong: oklch(30% 0.018 145);
+    --color-accent: oklch(58% 0.14 148);
+    --color-accent-ink: oklch(16% 0.015 145);
+    --color-accent-soft: oklch(28% 0.06 148);
+    --color-accent-deep: oklch(70% 0.12 148);
+    --color-focus: var(--color-accent);
+    --color-success: oklch(62% 0.12 150);
+    --color-success-soft: oklch(28% 0.05 150);
+    --color-success-deep: oklch(76% 0.11 150);
+    --color-warning: oklch(68% 0.15 85);
+    --color-warning-soft: oklch(28% 0.06 85);
+    --color-warning-deep: oklch(82% 0.13 85);
+    --color-danger: oklch(60% 0.18 27);
+    --color-danger-soft: oklch(28% 0.06 27);
+    --color-danger-deep: oklch(78% 0.14 27);
+    --color-info: oklch(62% 0.15 260);
+    --color-info-soft: oklch(28% 0.05 260);
+    --color-info-deep: oklch(78% 0.11 260);
+
+    /* The rail stays darker than the paper so it still reads as a
+       separate material rather than merging into the page. */
+    --color-rail: oklch(13% 0.012 150);
+    --color-rail-raised: oklch(17% 0.013 150);
+    --color-rail-hover: oklch(21% 0.014 150);
+    --color-rail-active: oklch(26% 0.028 150);
+    --color-rail-rule: oklch(24% 0.012 150);
+    --color-rail-ink: oklch(96% 0.004 110);
+    --color-rail-ink-2: oklch(74% 0.008 110);
+    --color-rail-muted: oklch(58% 0.01 145);
+    --color-rail-accent: oklch(74% 0.11 148);
+  }
+}
