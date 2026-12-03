@@ -35,6 +35,26 @@ PROCURAOS_APP_URL="http://localhost:3000" \
 ../.venv/bin/streamlit run apps/dashboard/app.py
 ```
 
+## Streamlit Cloud
+
+Set the main file path to `apps/dashboard/app.py`. Cloud installs the root
+`requirements.txt`.
+
+With no `PROCURAOS_API_URL` and no ProcuraOS API on `localhost:8000`, the app
+starts the **real API in-process** with a disposable SQLite database and the
+normal demo seed. The rail says **Bundled demo · read-only**; record links are
+plain text unless an app URL is configured.
+
+To use a deployed API, add Streamlit secrets:
+
+```toml
+PROCURAOS_API_URL = "https://api.example.com/api/v1"
+PROCURAOS_APP_URL = "https://app.example.com"
+```
+
+A configured but unreachable API is reported as an error; the app does not
+silently switch to demo data.
+
 ## What it shows
 
 - **Overview** — live KPI strip, the five-stage pipeline, the oldest work waiting

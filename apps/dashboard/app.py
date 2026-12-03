@@ -22,8 +22,12 @@ from urllib.parse import quote
 import httpx
 import streamlit as st
 
-API_BASE = os.getenv("PROCURAOS_API_URL", "http://localhost:8000/api/v1").rstrip("/")
-APP_BASE = os.getenv("PROCURAOS_APP_URL", "http://localhost:3000").rstrip("/")
+from demo_backend import api_reachable, ensure_demo_api
+
+API_BASE = "http://localhost:8000/api/v1"
+APP_BASE = "http://localhost:3000"
+DEMO_MODE = False
+STARTUP_ERROR: str | None = None
 
 CURRENCY_SYMBOLS = {"USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}
 
@@ -1191,6 +1195,8 @@ def status_pill(value: Any) -> str:
 
 
 def link(url: str, text: Any) -> str:
+    if not APP_BASE:
+        return esc(text)
     return (
         f'<a href="{esc(url)}" target="_blank" rel="noreferrer">'
         f"{esc(text)}</a>"
@@ -1405,7 +1411,7 @@ def sidebar(me: dict, perms: set[str], data: dict[str, Any]) -> None:
         f'<span class="rail-mark">{esc((org_name or "W")[:1])}</span>'
         f"<span>{esc(org_name)}</span>"
         "</div>"
-        '<span class="rail-mode">Read-only operations view</span>'
+        f'<span class="rail-mode">{"Bundled demo · read-only" if DEMO_MODE else "Read-only operations view"}</span>'
         "</div>",
         unsafe_allow_html=True,
     )
@@ -1790,7 +1796,11 @@ def recent_requests(data: dict[str, Any]) -> str:
         rows_html,
         "recent-table",
     )
-    all_link = f'<a class="panel-link" href="{esc(APP_BASE)}/requests">All requests</a>'
+    all_link = (
+        f'<a class="panel-link" href="{esc(APP_BASE)}/requests">All requests</a>'
+        if APP_BASE
+        else '<span class="panel-note">Latest five</span>'
+    )
     return panel("Recent requests", body, link_html=all_link)
 
 
@@ -2733,6 +2743,58 @@ def footer(me: dict) -> None:
     )
 
 
+def _setting(name: str) -> str | None:
+    value = os.getenv(name)
+    if value:
+        return value.strip()
+    try:
+        secret = st.secrets.get(name)
+    except Exception:
+        return None
+    return str(secret).strip() if secret else None
+
+
+@st.cache_resource(show_spinner=False)
+def _runtime() -> dict[str, Any]:
+    configured_api = _setting("PROCURAOS_API_URL")
+    configured_app = _setting("PROCURAOS_APP_URL")
+
+    if configured_api:
+        return {
+            "api": configured_api.rstrip("/"),
+            "app": (configured_app or "http://localhost:3000").rstrip("/"),
+            "demo": False,
+            "error": None,
+        }
+
+    default_api = "http://localhost:8000/api/v1"
+    if api_reachable(default_api):
+        return {
+            "api": default_api,
+            "app": (configured_app or "http://localhost:3000").rstrip("/"),
+            "demo": False,
+            "error": None,
+        }
+
+    # Streamlit Cloud cannot reach the developer's localhost. Start the real
+    # ProcuraOS API in-process against a disposable, seeded SQLite database.
+    try:
+        demo_api = ensure_demo_api()
+        return {
+            "api": demo_api,
+            "app": (configured_app or "").rstrip("/"),
+            "demo": True,
+            "error": None,
+        }
+    except Exception as exc:  # pragma: no cover - deployment-specific
+        return {
+            "api": default_api,
+            "app": (configured_app or "http://localhost:3000").rstrip("/"),
+            "demo": False,
+            "error": f"The bundled demo API could not start: {exc}",
+        }
+
+
 def login_view() -> None:
     st.markdown(
         "<style>[data-testid=\"stSidebar\"], [data-testid=\"stExpandSidebarButton\"] { display: none !important; }</style>",
@@ -2747,7 +2809,7 @@ def login_view() -> None:
             "<h1>Nothing bought without a decision.</h1>"
             "<p>A live view of what is waiting for a person and what the ledger already knows. Approvals and postings stay in the workflow.</p>"
             "</div>"
-            '<p class="login-foot">Read-only. Every number on this dashboard is read from a record.</p>'
+            f'<p class="login-foot">{"Bundled demo data. The workflow is not connected here." if DEMO_MODE else "Read-only. Every number on this dashboard is read from a record."}</p>'
             "</div>",
             unsafe_allow_html=True,
         )
@@ -2758,6 +2820,11 @@ def login_view() -> None:
             '<p class="sub">Your role decides what you can see and do.</p></div>',
             unsafe_allow_html=True,
         )
+        if STARTUP_ERROR:
+            st.markdown(
+                f'<div class="form-error">{esc(STARTUP_ERROR)}</div>',
+                unsafe_allow_html=True,
+            )
         error = st.session_state.get("login_error")
         if error:
             st.markdown(
@@ -2794,6 +2861,14 @@ def main() -> None:
         layout="wide",
         initial_sidebar_state="auto",
     )
+
+    global API_BASE, APP_BASE, DEMO_MODE, STARTUP_ERROR
+    runtime = _runtime()
+    API_BASE = runtime["api"]
+    APP_BASE = runtime["app"]
+    DEMO_MODE = runtime["demo"]
+    STARTUP_ERROR = runtime["error"]
+
     st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
     token = st.session_state.get("token")

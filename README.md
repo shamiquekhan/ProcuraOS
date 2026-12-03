@@ -49,6 +49,27 @@ separately:
 streamlit run apps/dashboard/app.py --server.port 8501
 ```
 
+## Streamlit Cloud
+
+Deploy the repository with **main file path `apps/dashboard/app.py`**. The root
+`requirements.txt` is the dependency file Cloud installs.
+
+If no `PROCURAOS_API_URL` is configured and `localhost:8000` is not a ProcuraOS
+API, the dashboard starts the real FastAPI app in-process against a disposable
+seeded SQLite database. This is what makes the hosted demo work without a
+public backend. The rail is labelled **Bundled demo · read-only** and record
+links are plain text unless `PROCURAOS_APP_URL` is set.
+
+To point the dashboard at a real deployment, add Streamlit secrets:
+
+```toml
+PROCURAOS_API_URL = "https://api.example.com/api/v1"
+PROCURAOS_APP_URL = "https://app.example.com"
+```
+
+The same values can be environment variables. If the API URL is set but
+unreachable, the app shows the error instead of silently falling back.
+
 For PostgreSQL, set `PROCURAOS_DATABASE_URL`, run
 `alembic upgrade head`, then seed the demo. `PROCURAOS_ENVIRONMENT=prod`
 refuses the development JWT secret and SQLite.
