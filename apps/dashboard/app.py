@@ -71,31 +71,31 @@ NAV = [
     (
         "Workspace",
         [
-            ("overview", "Overview", None, None),
-            ("search", "Search", None, None),
-            ("requests", "Requests", "request:read", "requests"),
-            ("suppliers", "Suppliers", "supplier:read", None),
+            ("overview", "Overview", None, None, ":material/dashboard:"),
+            ("search", "Search", None, None, ":material/search:"),
+            ("requests", "Requests", "request:read", "requests", ":material/description:"),
+            ("suppliers", "Suppliers", "supplier:read", None, ":material/storefront:"),
         ],
     ),
     (
         "Sourcing",
         [
-            ("rfqs", "RFQs", "rfq:read", "rfqs"),
-            ("awards", "Awards", "comparison:read", "awards"),
+            ("rfqs", "RFQs", "rfq:read", "rfqs", ":material/request_quote:"),
+            ("awards", "Awards", "comparison:read", "awards", ":material/emoji_events:"),
         ],
     ),
     (
         "Transactions",
         [
-            ("orders", "Purchase orders", "po:read", "orders"),
-            ("invoices", "Invoices", "invoice:read", "invoices"),
-            ("ledger", "Ledger", "ledger:read", None),
+            ("orders", "Purchase orders", "po:read", "orders", ":material/shopping_cart:"),
+            ("invoices", "Invoices", "invoice:read", "invoices", ":material/receipt_long:"),
+            ("ledger", "Ledger", "ledger:read", None, ":material/menu_book:"),
         ],
     ),
     (
         "Governance",
         [
-            ("audit", "Audit trail", "audit:read", None),
+            ("audit", "Audit trail", "audit:read", None, ":material/policy:"),
         ],
     ),
 ]
@@ -103,7 +103,7 @@ NAV = [
 CSS = """
 /*
 Hallmark · shape: Ledger desk · genre: modern-minimal · theme: Rail-Ledger (custom, by request) · job: decide · idea: "A live desk of what is waiting for a human, with every number traceable to a record." · vibe: "ink on paper, decisions leave a trace" · signature: the working-set table where each row names the next human act.
-Hallmark · pre-emit critique: P2 H2 E2 S2 R2 V2 · weakest: the rail is plain text and a chart is absent below the fold; both are deliberate.
+Hallmark · pre-emit critique: P2 H2 E2 S3 R2 V2 · weakest: the rail is a single dark material and the dashboard chart has one axis; both are deliberate.
 */
 
 :root {
@@ -119,6 +119,7 @@ Hallmark · pre-emit critique: P2 H2 E2 S2 R2 V2 · weakest: the rail is plain t
   --muted: oklch(44% 0.015 145);
   --rule: oklch(82% 0.01 110);
   --rule-strong: oklch(72% 0.012 110);
+  --field: oklch(55% 0.015 145);
 
   --accent: oklch(42% 0.14 148);
   --accent-ink: oklch(98% 0.005 148);
@@ -292,6 +293,15 @@ select:focus-visible {
 
 [data-testid="stSidebar"] .stButton {
   margin: 0;
+}
+
+[data-testid="stSidebar"] button [data-testid="stIconMaterial"] {
+  color: var(--rail-ink-2) !important;
+  font-size: 15px !important;
+}
+
+[data-testid="stSidebar"] button[kind="primary"] [data-testid="stIconMaterial"] {
+  color: var(--rail-accent) !important;
 }
 
 [data-testid="stSidebar"] div.stButton > button {
@@ -518,6 +528,7 @@ select:focus-visible {
 .pipeline {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--rule-strong);
   border-bottom: 1px solid var(--rule-strong);
   margin-bottom: 26px;
 }
@@ -529,6 +540,14 @@ select:focus-visible {
 }
 
 .pipe:last-child { border-right: 0; }
+
+.pipe[data-busy="true"] {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.pipe[data-busy="true"] .pipe-num { color: var(--accent); }
+
+.pipe[data-busy="false"] .pipe-count { color: var(--muted); }
 
 .pipe-num {
   display: block;
@@ -637,6 +656,15 @@ select:focus-visible {
 }
 
 .table tr:last-child td { border-bottom: 0; }
+
+.table tbody tr {
+  transition: background-color 120ms var(--ease);
+}
+
+.table tbody tr:hover,
+.table tbody tr:focus-within {
+  background: var(--paper-3);
+}
 
 .table .num {
   text-align: right;
@@ -861,6 +889,46 @@ select:focus-visible {
   line-height: 1.6;
 }
 
+.login-trace {
+  max-width: 40ch;
+  margin-top: 26px;
+}
+
+.login-trace-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--rail-rule);
+}
+
+.login-trace-row:last-child {
+  border-bottom: 1px solid var(--rail-rule);
+}
+
+.trace-idx {
+  color: var(--rail-accent);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.trace-label {
+  display: block;
+  color: var(--rail-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.trace-note {
+  display: block;
+  margin-top: 1px;
+  color: var(--rail-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
 .login-foot {
   position: relative;
   z-index: 1;
@@ -869,8 +937,8 @@ select:focus-visible {
   padding-left: 12px;
   border-left: 2px solid var(--rail-accent);
   color: var(--rail-muted);
-  font-size: 10.5px;
-  line-height: 1.6;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
 .login-spacer { height: 96px; }
@@ -894,8 +962,8 @@ select:focus-visible {
   padding-top: 13px;
   border-top: 1px solid var(--rule);
   color: var(--muted);
-  font-size: 10.5px;
-  line-height: 1.8;
+  font-size: 11.5px;
+  line-height: 1.7;
 }
 
 .demo-note code {
@@ -904,7 +972,7 @@ select:focus-visible {
   background: var(--paper-2);
   color: var(--ink-2);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* ---- Streamlit controls --------------------------------------------- */
@@ -923,8 +991,13 @@ label, [data-testid="stWidgetLabel"] p {
 
 div[data-baseweb="input"],
 div[data-baseweb="select"] > div,
-textarea {
-  border-color: var(--rule-strong) !important;
+textarea,
+[data-testid="stTextInputRootElement"],
+[data-testid="stNumberInputRootElement"],
+[data-testid="stDateInputRootElement"],
+[data-testid="stSelectboxRootElement"],
+[data-testid="stMultiSelectRootElement"] {
+  border-color: var(--field) !important;
   border-radius: var(--radius) !important;
   background: var(--paper-2) !important;
   color: var(--ink) !important;
@@ -945,9 +1018,21 @@ input::placeholder {
 
 div[data-baseweb="input"]:focus-within,
 div[data-baseweb="select"] > div:focus-within,
-textarea:focus {
+textarea:focus,
+[data-testid="stTextInputRootElement"]:focus-within,
+[data-testid="stNumberInputRootElement"]:focus-within,
+[data-testid="stDateInputRootElement"]:focus-within,
+[data-testid="stSelectboxRootElement"]:focus-within,
+[data-testid="stMultiSelectRootElement"]:focus-within {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 1px var(--accent) !important;
+}
+
+/* The password reveal is a control, not a 16px decoration. */
+[data-testid="stTextInputRootElement"] button {
+  min-width: 32px !important;
+  min-height: 32px !important;
+  height: 32px !important;
 }
 
 .stSelectbox div[data-baseweb="select"] > div,
@@ -1104,6 +1189,7 @@ div.stButton > button:focus-visible {
   .login-copy h1 { font-size: 34px; max-width: 14ch; }
   .login-copy p { margin-top: 12px; }
   .login-foot { display: none; }
+  .login-trace { display: none; }
   .login-spacer { display: none; }
   .login-form h2 { font-size: 25px; }
   .footline { flex-direction: column; }
@@ -1184,7 +1270,7 @@ def format_moment(value: Any) -> str:
 
 
 def today() -> str:
-    return datetime.now(UTC).strftime("%d %B %Y")
+    return datetime.now(UTC).strftime("%d %B %Y, %H:%M UTC")
 
 
 def status_pill(value: Any) -> str:
@@ -1424,12 +1510,13 @@ def sidebar(me: dict, perms: set[str], data: dict[str, Any]) -> None:
             f'<div class="nav-label">{esc(group)}</div>',
             unsafe_allow_html=True,
         )
-        for key, label, _permission, badge_key in visible:
+        for key, label, _permission, badge_key, icon in visible:
             count = counts.get(badge_key) if badge_key else None
             text = f"{label} ({count})" if count else label
             st.sidebar.button(
                 text,
                 key=f"nav-{key}",
+                icon=icon,
                 use_container_width=True,
                 type="primary" if current == key else "secondary",
                 on_click=set_page,
@@ -1628,16 +1715,18 @@ def pipeline(data: dict[str, Any]) -> str:
             "Approve or post",
         ),
     ]
-    cells = "".join(
-        '<div class="pipe">'
-        f'<span class="pipe-num">{num}</span>'
-        f'<span class="pipe-name">{esc(name)}</span>'
-        f'<span class="pipe-count">{"—" if count is None else count}</span>'
-        f'<span class="pipe-note">{esc(note)}</span>'
-        "</div>"
-        for num, name, count, note in stages
-    )
-    return f'<div class="pipeline">{cells}</div>'
+    cells = []
+    for num, name, count, note in stages:
+        busy = "true" if count is not None and count > 0 else "false"
+        cells.append(
+            f'<div class="pipe" data-busy="{busy}">'
+            f'<span class="pipe-num">{num}</span>'
+            f'<span class="pipe-name">{esc(name)}</span>'
+            f'<span class="pipe-count">{"—" if count is None else count}</span>'
+            f'<span class="pipe-note">{esc(note)}</span>'
+            "</div>"
+        )
+    return f'<div class="pipeline">{"".join(cells)}</div>'
 
 
 def working_set(data: dict[str, Any]) -> str:
@@ -1937,12 +2026,19 @@ def search_page() -> None:
         "Find a request, supplier, RFQ, award, order or invoice. Results never cross the organisation or your permissions.",
     )
     with st.form("global-search", clear_on_submit=False):
-        query = st.text_input(
-            "Search records",
-            placeholder="Number, title, supplier or department",
-            key="global-search-input",
+        search_col, action_col = st.columns(
+            [5, 1], gap="small", vertical_alignment="bottom"
         )
-        submitted = st.form_submit_button("Search", type="primary")
+        with search_col:
+            query = st.text_input(
+                "Search records",
+                placeholder="Number, title, supplier or department",
+                key="global-search-input",
+            )
+        with action_col:
+            submitted = st.form_submit_button(
+                "Search", type="primary", use_container_width=True
+            )
     if submitted:
         st.session_state.global_search_term = query.strip()
 
@@ -2808,6 +2904,11 @@ def login_view() -> None:
             '<div class="login-copy">'
             "<h1>Nothing bought without a decision.</h1>"
             "<p>A live view of what is waiting for a person and what the ledger already knows. Approvals and postings stay in the workflow.</p>"
+            '<div class="login-trace">'
+            '<div class="login-trace-row"><span class="trace-idx">01</span><span><strong class="trace-label">Request the need</strong><span class="trace-note">Budget, specification and constraints</span></span></div>'
+            '<div class="login-trace-row"><span class="trace-idx">02</span><span><strong class="trace-label">Compare the total cost</strong><span class="trace-note">Landed cost, lead time and evidence</span></span></div>'
+            '<div class="login-trace-row"><span class="trace-idx">03</span><span><strong class="trace-label">A person approves</strong><span class="trace-note">Version-bound and attributed</span></span></div>'
+            "</div>"
             "</div>"
             f'<p class="login-foot">{"Bundled demo data. The workflow is not connected here." if DEMO_MODE else "Read-only. Every number on this dashboard is read from a record."}</p>'
             "</div>",
